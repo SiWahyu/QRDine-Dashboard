@@ -17,6 +17,7 @@ import { isSuperAdmin } from "@/lib/roles";
 
 const SEGMENT_LABELS: Record<string, string> = {
   settings: "Pengaturan Restoran",
+  staff: "Staf",
 };
 
 export function AppHeader({ user }: { user: UserType }) {

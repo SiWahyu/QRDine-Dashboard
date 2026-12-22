@@ -21,6 +21,7 @@ import {
   HandCoins,
   Building2,
   Settings,
+  Users,
 } from "lucide-react";
 import { NavUser } from "./NavUser";
 import { NavMain } from "./NavMain";
@@ -88,6 +89,21 @@ const adminNavItems: SidebarNavItem[] = [
       {
         title: "Create Table",
         url: "/dashboard/table/create",
+      },
+    ],
+  },
+  {
+    title: "Staf",
+    url: "/dashboard/staff",
+    icon: <Users />,
+    items: [
+      {
+        title: "Semua Staf",
+        url: "/dashboard/staff",
+      },
+      {
+        title: "Tambah Staf",
+        url: "/dashboard/staff/create",
       },
     ],
   },
