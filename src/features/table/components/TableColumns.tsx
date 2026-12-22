@@ -21,12 +21,14 @@ import { TableType } from "@/types/table";
 import { ReactQRCode, ReactQRCodeRef } from "@lglab/react-qr-code";
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { getTableQrUrl } from "@/lib/table-qr";
 
 const columnHelper = createColumnHelper<DataTableFeatures, TableType>();
 
 const ActionCell = ({ row }: { row: { original: TableType } }) => {
   const qrRef = useRef<ReactQRCodeRef>(null);
   const [open, setOpen] = useState(false);
+  const qrValue = getTableQrUrl(row.original.token);
 
   const handleDownloadQRCode = () => {
     qrRef.current?.download({
@@ -38,11 +40,11 @@ const ActionCell = ({ row }: { row: { original: TableType } }) => {
 
   return (
     <div className="flex items-center justify-between">
-      {open && (
+      {open && qrValue && (
         <div className="hidden" aria-hidden="true">
           <ReactQRCode
             ref={qrRef}
-            value={row.original.qr_url}
+            value={qrValue}
             size={100}
             background={"#ffffff"}
           />
@@ -67,7 +69,10 @@ const ActionCell = ({ row }: { row: { original: TableType } }) => {
               Edit
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleDownloadQRCode}>
+          <DropdownMenuItem
+            onClick={handleDownloadQRCode}
+            disabled={!qrValue}
+          >
             <ArrowDownToLine strokeWidth={1.5} /> Download
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -90,13 +95,23 @@ export const tableColumns = columnHelper.columns([
   columnHelper.accessor("qr_url", {
     header: "QRCode",
     enableSorting: false,
-    cell: ({ row }) => (
-      <div className="min-w-0 ">
-        <div className="bg-white w-fit rounded-xl">
-          <ReactQRCode value={row.original.qr_url} size={50} />
+    cell: ({ row }) => {
+      const qrValue = getTableQrUrl(row.original.token);
+
+      return (
+        <div className="min-w-0 ">
+          {qrValue ? (
+            <div className="bg-white w-fit rounded-xl">
+              <ReactQRCode value={qrValue} size={50} background="#ffffff" />
+            </div>
+          ) : (
+            <span className="text-xs text-muted-foreground">
+              QR belum tersedia
+            </span>
+          )}
         </div>
-      </div>
-    ),
+      );
+    },
   }),
   columnHelper.display({
     id: "actions",

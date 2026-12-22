@@ -39,3 +39,12 @@ export const updateTable = async (id: number, data: TableFormValues) => {
 
   return res.data;
 };
+
+export const regenerateTableToken = async (id: number) => {
+  return apiFetch<SingleTableResponse>(
+    `/admin/tables/${id}/regenerate-token`,
+    {
+      method: "POST",
+    },
+  );
+};

@@ -1,4 +1,5 @@
 import TableList from "@/features/table/components/TableList";
+import { TableQrSection } from "@/features/table/components/TableQrSection";
 import { getTables } from "@/features/table/services/table.service";
 
 export default async function Page() {
@@ -13,6 +14,8 @@ export default async function Page() {
           </p>
         </div>
       </div>
+
+      <TableQrSection tables={tables} />
 
       <TableList tables={tables} />
     </div>

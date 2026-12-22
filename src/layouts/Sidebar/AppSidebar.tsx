@@ -20,6 +20,7 @@ import {
   Armchair,
   HandCoins,
   Building2,
+  Settings,
 } from "lucide-react";
 import { NavUser } from "./NavUser";
 import { NavMain } from "./NavMain";
@@ -89,6 +90,11 @@ const adminNavItems: SidebarNavItem[] = [
         url: "/dashboard/table/create",
       },
     ],
+  },
+  {
+    title: "Pengaturan Restoran",
+    url: "/dashboard/settings",
+    icon: <Settings />,
   },
 ];
 
