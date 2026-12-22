@@ -37,29 +37,9 @@ export function OrderBoardContent({ data }: { data: KitchenOrderType[] }) {
 
         const newStatus = target.id as KitchenStatus;
 
-        setOrders((prev) => {
-          const sourceColumn = COLUMNS.find((column) =>
-            prev[column.id].some((order) => order.id === sourceId),
-          )?.id;
-
-          if (!sourceColumn || sourceColumn === newStatus) return prev;
-
-          const order = prev[sourceColumn].find(
-            (order) => order.id === sourceId,
-          );
-
-          if (!order) return prev;
-
-          return {
-            ...prev,
-            [sourceColumn]: prev[sourceColumn].filter(
-              (order) => order.id !== sourceId,
-            ),
-            [newStatus]: [...prev[newStatus], order],
-          };
-        });
-
-        const order = data.find((order) => order.id === sourceId);
+        const order = COLUMNS.flatMap((column) => orders[column.id]).find(
+          (order) => order.id === sourceId,
+        );
 
         if (!order || order.status === newStatus) return;
 
@@ -69,6 +49,25 @@ export function OrderBoardContent({ data }: { data: KitchenOrderType[] }) {
           toast.error(result.message, { position: "top-right" });
           return;
         }
+
+        setOrders((prev) => {
+          const sourceColumn = COLUMNS.find((column) =>
+            prev[column.id].some((item) => item.id === sourceId),
+          )?.id;
+
+          if (!sourceColumn || sourceColumn === newStatus) return prev;
+
+          return {
+            ...prev,
+            [sourceColumn]: prev[sourceColumn].filter(
+              (item) => item.id !== sourceId,
+            ),
+            [newStatus]: [
+              ...prev[newStatus],
+              { ...order, status: newStatus },
+            ],
+          };
+        });
 
         toast.success(
           `${order.order_number} moved to ${STATUS_LABEL[newStatus]}`,

@@ -1,4 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  getRoleHomePath,
+  hasRestaurant,
+  isAppRole,
+  isDashboardRole,
+  type AppRole,
+} from "@/lib/roles";
+
+const ROLE_PREFIX: Record<AppRole, string> = {
+  admin: "/dashboard",
+  kitchen: "/kitchen",
+  cashier: "/cashier",
+  super_admin: "/superadmin",
+};
 
 export async function proxy(request: NextRequest) {
   const token = request.cookies.get("auth_token")?.value;
@@ -18,33 +32,55 @@ export async function proxy(request: NextRequest) {
     });
 
     if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const reason = res.status === 403 ? "forbidden" : "session_expired";
+      const message =
+        res.status === 403
+          ? `&message=${encodeURIComponent(body.message ?? "Akses ditolak")}`
+          : "";
+
       const response = NextResponse.redirect(
-        new URL("/auth/login", request.url),
+        new URL(`/auth/login?reason=${reason}${message}`, request.url),
       );
       response.cookies.delete("auth_token");
       return response;
     }
 
-    const { user } = await res.json();
+    const body = await res.json();
+    const user = body.user ?? body.data ?? body;
+    const role = user?.role;
 
-    if (!user?.role) {
-      return NextResponse.redirect(new URL("/auth/login", request.url));
+    if (typeof role !== "string" || !isAppRole(role)) {
+      const response = NextResponse.redirect(
+        new URL("/auth/login?reason=invalid_role", request.url),
+      );
+      response.cookies.delete("auth_token");
+      return response;
     }
 
-    if (pathname.startsWith("/kitchen") && user.role !== "kitchen") {
-      return NextResponse.redirect(new URL("/forbidden", request.url));
+    if (isDashboardRole(role) && !hasRestaurant(user)) {
+      const response = NextResponse.redirect(
+        new URL("/auth/login?reason=no_restaurant", request.url),
+      );
+      response.cookies.delete("auth_token");
+      return response;
     }
 
-    if (pathname.startsWith("/dashboard") && user.role !== "admin") {
-      return NextResponse.redirect(new URL("/forbidden", request.url));
+    if (pathname.startsWith(ROLE_PREFIX[role])) {
+      return NextResponse.next();
     }
 
-    return NextResponse.next();
-  } catch (err) {
+    return NextResponse.redirect(new URL(getRoleHomePath(role), request.url));
+  } catch {
     return NextResponse.redirect(new URL("/auth/login", request.url));
   }
 }
 
 export const config = {
-  matcher: ["/kitchen/:path*", "/dashboard/:path*"],
+  matcher: [
+    "/kitchen/:path*",
+    "/dashboard/:path*",
+    "/cashier/:path*",
+    "/superadmin/:path*",
+  ],
 };

@@ -1,8 +1,12 @@
 import { apiFetch } from "@/lib/client";
-import { UserProfileResponse } from "@/types/user";
+import { UserProfileResponse, UserType } from "@/types/user";
 
 export async function getCurrentUser() {
-  const { user } = await apiFetch<UserProfileResponse>("/me");
+  const res = await apiFetch<UserProfileResponse | UserType>("/me");
 
-  return user;
+  if ("user" in res) {
+    return res.user;
+  }
+
+  return res;
 }

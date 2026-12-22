@@ -21,11 +21,13 @@ import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { loginAction } from "../actions/auth-action";
+import { getRoleHomePath, isAppRole } from "@/lib/roles";
 
 export function LoginForm({
   className,
+  initialError,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & { initialError?: string | null }) {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -36,7 +38,7 @@ export function LoginForm({
 
   const router = useRouter();
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -48,16 +50,15 @@ export function LoginForm({
       return;
     }
 
-    if (result.user.role === "admin") {
-      router.push("/dashboard");
-    }
-    if (result.user.role === "kitchen") {
-      router.push("/kitchen/order");
+    const user = result.user;
+
+    if (!user || !isAppRole(user.role)) {
+      setError("Role akun ini tidak dapat mengakses dashboard.");
+      return;
     }
 
-    if (result.user.role === "cashier") {
-      router.push("/cashier");
-    }
+    router.push(getRoleHomePath(user.role));
+    router.refresh();
   };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

@@ -10,7 +10,7 @@ export async function GET(
   const token = (await cookies()).get("auth_token")?.value;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/cashier/orders/${orderNumber}`,
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/cashier/orders/${encodeURIComponent(orderNumber)}`,
     {
       headers: {
         Accept: "application/json",
@@ -19,7 +19,7 @@ export async function GET(
     },
   );
 
-  const body = await res.json();
+  const body = await res.json().catch(() => ({}));
 
   if (res.status === 401) {
     const response = NextResponse.json(body, {

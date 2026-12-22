@@ -37,6 +37,10 @@ export function CashierDetail({
   const receivedValue = Number(received.replace(/\D/g, "")) || 0;
   const change = receivedValue - order.total;
   const isEnough = change >= 0 && receivedValue > 0;
+  const isOnlinePending =
+    order.payment_method === "online" && order.payment_status === "pending";
+  const isCheckoutDisabled =
+    !isEnough || order.status !== "pending" || isOnlinePending;
 
   return (
     <Card>
@@ -175,10 +179,16 @@ export function CashierDetail({
           </span>
         </div>
 
+        {isOnlinePending && (
+          <p className="text-sm text-muted-foreground">
+            Menunggu pembayaran online
+          </p>
+        )}
+
         <Button
           type="button"
-          disabled={!isEnough || order.status !== "pending"}
-          className="w-full py-5 bg-red-500 hover:bg-red-600 hover:scale hover:scale-[0.98] active:scale-100"
+          disabled={isCheckoutDisabled}
+          className="w-full py-5 bg-red-500 hover:bg-red-600 hover:scale hover:scale-[0.98] active:scale-100 text-white"
           size="lg"
           onClick={onPaid}
         >

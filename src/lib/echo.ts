@@ -7,16 +7,26 @@ declare global {
   }
 }
 
-if (typeof window !== "undefined") {
-  window.Pusher = Pusher;
+let echoInstance: Echo<"pusher"> | null = null;
+
+export function getEcho(): Echo<"pusher"> | null {
+  if (typeof window === "undefined") return null;
+
+  if (!echoInstance) {
+    window.Pusher = Pusher;
+
+    echoInstance = new Echo({
+      broadcaster: "pusher",
+      key: process.env.NEXT_PUBLIC_PUSHER_APP_KEY!,
+      cluster: process.env.NEXT_PUBLIC_PUSHER_APP_CLUSTER!,
+      forceTLS: true,
+      authEndpoint: "/api/broadcasting/auth",
+    });
+  }
+
+  return echoInstance;
 }
 
-export const echo =
-  typeof window !== "undefined"
-    ? new Echo({
-        broadcaster: "pusher",
-        key: process.env.NEXT_PUBLIC_PUSHER_APP_KEY!,
-        cluster: process.env.NEXT_PUBLIC_PUSHER_APP_CLUSTER!,
-        forceTLS: true,
-      })
-    : null;
+export function leaveAllChannels() {
+  echoInstance?.leaveAllChannels();
+}

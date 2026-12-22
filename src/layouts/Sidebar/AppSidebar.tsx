@@ -19,13 +19,22 @@ import {
   HandPlatter,
   Armchair,
   HandCoins,
+  Building2,
 } from "lucide-react";
 import { NavUser } from "./NavUser";
 import { NavMain } from "./NavMain";
 import { usePathname } from "next/navigation";
 import { UserType } from "@/types/user";
+import { isAppRole, type AppRole } from "@/lib/roles";
 
-const adminNavItems = [
+type SidebarNavItem = {
+  title: string;
+  url: string;
+  icon: React.ReactNode;
+  items?: { title: string; url: string }[];
+};
+
+const adminNavItems: SidebarNavItem[] = [
   {
     title: "Dashboard",
     url: "/dashboard",
@@ -83,7 +92,7 @@ const adminNavItems = [
   },
 ];
 
-const kitchenNavItems = [
+const kitchenNavItems: SidebarNavItem[] = [
   {
     title: "Order",
     url: "/kitchen/order",
@@ -91,11 +100,19 @@ const kitchenNavItems = [
   },
 ];
 
-const cashierNavItems = [
+const cashierNavItems: SidebarNavItem[] = [
   {
     title: "Cashier",
     url: "/cashier",
     icon: <HandCoins />,
+  },
+];
+
+const superAdminNavItems: SidebarNavItem[] = [
+  {
+    title: "Restaurants",
+    url: "/superadmin",
+    icon: <Building2 />,
   },
 ];
 
@@ -108,23 +125,29 @@ export function AppSidebar({
   const pathname = usePathname();
   const role = user.role;
 
-  const navConfig = {
-    admin: {
-      items: adminNavItems,
-      label: "Dashboard",
-    },
-    kitchen: {
-      items: kitchenNavItems,
-      label: "Kitchen",
-    },
-    cashier: {
-      items: cashierNavItems,
-      label: "Cashier",
-    },
-  };
+  const navConfig: Record<AppRole, { items: SidebarNavItem[]; label: string }> =
+    {
+      admin: {
+        items: adminNavItems,
+        label: "Dashboard",
+      },
+      kitchen: {
+        items: kitchenNavItems,
+        label: "Kitchen",
+      },
+      cashier: {
+        items: cashierNavItems,
+        label: "Cashier",
+      },
+      super_admin: {
+        items: superAdminNavItems,
+        label: "Super Admin",
+      },
+    };
 
-  const { items: navItems, label: navLabel } =
-    navConfig[role as keyof typeof navConfig] ?? navConfig.admin;
+  const { items: navItems, label: navLabel } = isAppRole(role)
+    ? navConfig[role]
+    : { items: [], label: "" };
 
   const activeNavItems = navItems.map((item) => ({
     ...item,

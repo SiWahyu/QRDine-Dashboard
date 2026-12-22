@@ -2,6 +2,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/layouts/Sidebar/AppSidebar";
 import { AppHeader } from "@/layouts/Header/AppHeader";
 import { getCurrentUser } from "@/features/auth/services/user.service";
+import { UserProvider } from "@/providers/UserProvider";
 
 export default async function DashboardLayout({
   children,
@@ -11,16 +12,18 @@ export default async function DashboardLayout({
   const user = await getCurrentUser();
 
   return (
-    <SidebarProvider>
-      <AppSidebar user={user} />
+    <UserProvider user={user}>
+      <SidebarProvider>
+        <AppSidebar user={user} />
 
-      <SidebarInset className="min-w-0 overflow-hidden">
-        <AppHeader />
+        <SidebarInset className="min-w-0 overflow-hidden">
+          <AppHeader user={user} />
 
-        <main className="min-w-0 px-6 space-y-6 lg:px-17 no-scrollbar">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+          <main className="min-w-0 px-6 space-y-6 lg:px-17 no-scrollbar">
+            {children}
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </UserProvider>
   );
 }

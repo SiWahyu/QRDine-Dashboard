@@ -31,7 +31,6 @@ export function FormCreateTable() {
     resolver: zodResolver(tableSchema),
     defaultValues: {
       number: "",
-      restaurant_id: 1,
     },
   });
 

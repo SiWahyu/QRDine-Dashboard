@@ -2,14 +2,15 @@
 
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { echo } from "@/lib/echo";
+import { getEcho } from "@/lib/echo";
 
 export function OrderStatusEventListener() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    const echo = getEcho();
+
     if (!echo) {
-      console.log("❌ Echo tidak ada");
       return;
     }
 
@@ -28,7 +29,7 @@ export function OrderStatusEventListener() {
     });
 
     return () => {
-      echo?.leave("orders");
+      echo.leave("orders");
     };
   }, [queryClient]);
 

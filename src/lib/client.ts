@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ApiError } from "./api-error";
+import { ApiError, resolveApiErrorMessage } from "./api-error";
 
 export async function apiFetch<T>(
   path: string,
@@ -25,6 +25,9 @@ export async function apiFetch<T>(
   );
 
   if (res.status === 401) {
+    try {
+      cookieStore.delete("auth_token");
+    } catch {}
     redirect("/auth/login?reason=session_expired");
   }
 
@@ -32,7 +35,7 @@ export async function apiFetch<T>(
     const body = await res.json().catch(() => ({}));
     throw new ApiError(
       res.status,
-      body.message ?? "Request failed",
+      resolveApiErrorMessage(res.status, body),
       body.errors,
     );
   }

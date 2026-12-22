@@ -17,6 +17,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { logoutAction } from "@/features/auth/actions/auth-action";
+import { leaveAllChannels } from "@/lib/echo";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ChevronsUpDownIcon,
   SparklesIcon,
@@ -40,10 +42,14 @@ export function NavUser({
   const { isMobile } = useSidebar();
 
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const handleLogout = async () => {
+    leaveAllChannels();
+    queryClient.clear();
     await logoutAction();
     router.push("/auth/login");
+    router.refresh();
   };
 
   return (

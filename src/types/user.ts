@@ -3,6 +3,8 @@ export interface UserType {
   name: string;
   email: string;
   role: string;
+  restaurant_id: number | null;
+  restaurant_name: string | null;
 }
 
 export interface UserProfileResponse {

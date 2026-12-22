@@ -3,7 +3,7 @@ import { CashierMutationResponse } from "@/types/cashier";
 
 export async function checkoutOrder(orderNumber: string) {
   const res = await apiFetch<CashierMutationResponse>(
-    `/cashier/orders/${orderNumber}/checkout`,
+    `/cashier/orders/${encodeURIComponent(orderNumber)}/checkout`,
     {
       method: "PATCH",
     },

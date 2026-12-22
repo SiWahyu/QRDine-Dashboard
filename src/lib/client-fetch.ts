@@ -1,4 +1,4 @@
-import { ApiError } from "./api-error";
+import { ApiError, resolveApiErrorMessage } from "./api-error";
 
 export async function clientFetch<T>(
   path: string,
@@ -18,9 +18,13 @@ export async function clientFetch<T>(
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
 
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.location.replace("/auth/login?reason=session_expired");
+    }
+
     throw new ApiError(
       res.status,
-      body.message ?? "Request failed",
+      resolveApiErrorMessage(res.status, body),
       body.errors,
     );
   }

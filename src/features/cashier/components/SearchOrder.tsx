@@ -1,5 +1,4 @@
 "use client";
-import { Search } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -60,9 +59,7 @@ export function SearchOrder({ onOrderFound, onSearchStart }: SearchOrderProps) {
 
       {isError && (
         <p className="text-sm text-destructive">
-          {error?.status === 404
-            ? "Order tidak ditemukan"
-            : "Terjadi kesalahan"}
+          {error?.message ?? "Terjadi kesalahan"}
         </p>
       )}
     </form>

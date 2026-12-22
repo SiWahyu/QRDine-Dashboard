@@ -107,9 +107,7 @@ export function CashierPage() {
 
               {isError && (
                 <p className="text-sm text-destructive">
-                  {error?.status === 404
-                    ? "Order tidak ditemukan"
-                    : "Terjadi kesalahan"}
+                  {error?.message ?? "Terjadi kesalahan"}
                 </p>
               )}
             </CardContent>
@@ -117,7 +115,11 @@ export function CashierPage() {
         </div>
 
         <div className="min-w-0 h-full">
-          <CashierDetail order={order} onPaid={handlePaid} />
+          <CashierDetail
+            key={order?.order_number ?? "empty"}
+            order={order}
+            onPaid={handlePaid}
+          />
         </div>
       </div>
     </div>

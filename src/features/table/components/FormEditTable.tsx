@@ -32,7 +32,6 @@ export function FormEditTable({ table }: { table: TableType }) {
     resolver: zodResolver(tableSchema),
     values: {
       number: table.number,
-      restaurant_id: 1,
     },
   });
 

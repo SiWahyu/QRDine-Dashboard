@@ -12,9 +12,12 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import type { UserType } from "@/types/user";
+import { isSuperAdmin } from "@/lib/roles";
 
-export function AppHeader() {
+export function AppHeader({ user }: { user: UserType }) {
   const pathname = usePathname();
+  const isSuper = isSuperAdmin(user.role);
 
   const segments = pathname
     .split("/")
@@ -57,11 +60,31 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <ThemeToggle
-        variant="outline"
-        size="icon"
-        className="ml-auto mr-6 lg:mr-17"
-      />
+      <div className="ml-auto mr-6 flex min-w-0 items-center gap-4 lg:mr-17">
+        <div className="min-w-0 text-right">
+          {isSuper ? (
+            <>
+              <p className="truncate text-sm font-medium leading-tight">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                Super Admin
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="truncate text-sm font-medium leading-tight">
+                {user.restaurant_name ?? "-"}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.name} <span aria-hidden="true">·</span>{" "}
+                <span className="capitalize">{user.role}</span>
+              </p>
+            </>
+          )}
+        </div>
+        <ThemeToggle variant="outline" size="icon" className="shrink-0" />
+      </div>
     </header>
   );
 }
