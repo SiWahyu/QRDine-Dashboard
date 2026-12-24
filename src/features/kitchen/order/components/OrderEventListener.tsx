@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { RESTAURANT_INACTIVE_MESSAGE } from "@/lib/api-error";
 import { getEcho } from "@/lib/echo";
 import { useCurrentUser } from "@/providers/UserProvider";
 
@@ -34,7 +35,14 @@ export function OrderEventListener() {
       setRealtimeError(false);
     });
 
-    channel.error(() => {
+    channel.error((error?: { error?: string; message?: string }) => {
+      if (
+        error?.error === RESTAURANT_INACTIVE_MESSAGE ||
+        error?.message === RESTAURANT_INACTIVE_MESSAGE
+      ) {
+        return;
+      }
+
       setRealtimeError(true);
     });
 

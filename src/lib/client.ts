@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ApiError, resolveApiErrorMessage } from "./api-error";
+import { clearAuthSession } from "./auth-session";
+import {
+  ApiError,
+  isRestaurantInactiveResponse,
+  resolveApiErrorMessage,
+} from "./api-error";
 
 export async function apiFetch<T>(
   path: string,
@@ -33,10 +38,17 @@ export async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+
+    if (isRestaurantInactiveResponse(res.status, body)) {
+      await clearAuthSession();
+      redirect("/restaurant-inactive");
+    }
+
     throw new ApiError(
       res.status,
       resolveApiErrorMessage(res.status, body),
       body.errors,
+      body.code,
     );
   }
 

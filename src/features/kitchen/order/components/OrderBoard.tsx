@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  isRestaurantInactive,
+  RESTAURANT_INACTIVE_DESCRIPTION,
+  RESTAURANT_INACTIVE_MESSAGE,
+} from "@/lib/api-error";
 import { useOrders } from "../hooks/useOrders";
 
 import { OrderBoardContent } from "./OrderBoardContent";
@@ -8,14 +13,18 @@ import { OrderBoardSkeleton } from "./OrderBoardSkeleton";
 import OrderEventListener from "./OrderEventListener";
 
 export default function OrderBoard() {
-  const { data, isLoading, isError, refetch } = useOrders();
+  const { data, isLoading, isError, error, refetch } = useOrders();
 
   if (isLoading) {
     return <OrderBoardSkeleton />;
   }
 
   if (isError) {
-    return <OrderBoardError onRetry={() => refetch()} />;
+    const message = isRestaurantInactive(error)
+      ? `${RESTAURANT_INACTIVE_MESSAGE}. ${RESTAURANT_INACTIVE_DESCRIPTION}`
+      : "Failed to load orders.";
+
+    return <OrderBoardError message={message} onRetry={() => refetch()} />;
   }
 
   if (!data) {

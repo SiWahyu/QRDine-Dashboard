@@ -1,4 +1,9 @@
-import { ApiError, resolveApiErrorMessage } from "./api-error";
+import { redirectToRestaurantInactive } from "./restaurant-inactive";
+import {
+  ApiError,
+  isRestaurantInactiveResponse,
+  resolveApiErrorMessage,
+} from "./api-error";
 
 export async function clientFetch<T>(
   path: string,
@@ -18,6 +23,17 @@ export async function clientFetch<T>(
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
 
+    if (isRestaurantInactiveResponse(res.status, body)) {
+      void redirectToRestaurantInactive();
+
+      throw new ApiError(
+        res.status,
+        resolveApiErrorMessage(res.status, body),
+        body.errors,
+        body.code,
+      );
+    }
+
     if (res.status === 401 && typeof window !== "undefined") {
       window.location.replace("/auth/login?reason=session_expired");
     }
@@ -26,6 +42,7 @@ export async function clientFetch<T>(
       res.status,
       resolveApiErrorMessage(res.status, body),
       body.errors,
+      body.code,
     );
   }
 

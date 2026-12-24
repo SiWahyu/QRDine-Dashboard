@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { resolveApiErrorMessage } from "@/lib/api-error";
+import { clearAuthSession } from "@/lib/auth-session";
 import { hasRestaurant, isAppRole, isDashboardRole } from "@/lib/roles";
 import type { UserType } from "@/types/user";
 
@@ -111,20 +112,7 @@ export async function loginAction(credentials: {
 }
 
 export async function logoutAction() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("auth_token")?.value;
-
-  if (token) {
-    await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/logout`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
-  }
-
-  cookieStore.delete("auth_token");
+  await clearAuthSession();
 
   return {
     success: true,

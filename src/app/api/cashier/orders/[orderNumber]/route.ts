@@ -1,6 +1,12 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import {
+  ApiErrorBody,
+  isRestaurantInactiveResponse,
+} from "@/lib/api-error";
+import { clearAuthSession } from "@/lib/auth-session";
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ orderNumber: string }> },
@@ -20,6 +26,18 @@ export async function GET(
   );
 
   const body = await res.json().catch(() => ({}));
+
+  if (isRestaurantInactiveResponse(res.status, body as ApiErrorBody)) {
+    await clearAuthSession();
+
+    const response = NextResponse.json(body, {
+      status: 403,
+    });
+
+    response.cookies.delete("auth_token");
+
+    return response;
+  }
 
   if (res.status === 401) {
     const response = NextResponse.json(body, {

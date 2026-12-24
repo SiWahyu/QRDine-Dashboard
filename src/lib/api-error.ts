@@ -1,28 +1,66 @@
+export const RESTAURANT_INACTIVE_CODE = "restaurant_inactive";
+export const RESTAURANT_INACTIVE_BACKEND_MESSAGE = "Restoran tidak aktif";
+export const RESTAURANT_INACTIVE_MESSAGE =
+  "Restoran Anda sedang dinonaktifkan";
+export const RESTAURANT_INACTIVE_DESCRIPTION = "Hubungi pengelola platform.";
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
+  code?: string;
 
   constructor(
     status: number,
     message: string,
     errors?: Record<string, string[]>,
+    code?: string,
   ) {
     super(message);
     this.status = status;
     this.errors = errors;
+    this.code = code;
     this.name = "ApiError";
   }
 }
 
-interface ApiErrorBody {
+export interface ApiErrorBody {
   message?: string;
+  code?: string;
   errors?: Record<string, string[] | string>;
+}
+
+export function isRestaurantInactiveResponse(
+  status: number,
+  body?: ApiErrorBody,
+): boolean {
+  if (status !== 403) return false;
+
+  return (
+    body?.code === RESTAURANT_INACTIVE_CODE ||
+    (!body?.code && body?.message === RESTAURANT_INACTIVE_BACKEND_MESSAGE)
+  );
+}
+
+export function isRestaurantInactive(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false;
+
+  return (
+    error.code === RESTAURANT_INACTIVE_CODE ||
+    (!error.code &&
+      isRestaurantInactiveResponse(error.status, {
+        message: error.message,
+      }))
+  );
 }
 
 export function resolveApiErrorMessage(
   status: number,
   body?: ApiErrorBody,
 ): string {
+  if (isRestaurantInactiveResponse(status, body)) {
+    return RESTAURANT_INACTIVE_MESSAGE;
+  }
+
   if (status === 404) return "Data tidak ditemukan";
 
   if (status === 403) return body?.message || "Akses ditolak";

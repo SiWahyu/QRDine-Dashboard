@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isRestaurantInactiveResponse } from "@/lib/api-error";
 import {
   getRoleHomePath,
   hasRestaurant,
@@ -33,6 +34,23 @@ export async function proxy(request: NextRequest) {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
+
+      if (isRestaurantInactiveResponse(res.status, body)) {
+        await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/logout`, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }).catch(() => {});
+
+        const response = NextResponse.redirect(
+          new URL("/restaurant-inactive", request.url),
+        );
+        response.cookies.delete("auth_token");
+        return response;
+      }
+
       const reason = res.status === 403 ? "forbidden" : "session_expired";
       const message =
         res.status === 403

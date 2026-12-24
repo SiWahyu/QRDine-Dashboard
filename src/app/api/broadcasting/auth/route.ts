@@ -1,6 +1,12 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
+import {
+  ApiErrorBody,
+  isRestaurantInactiveResponse,
+} from "@/lib/api-error";
+import { clearAuthSession } from "@/lib/auth-session";
+
 export async function POST(request: NextRequest) {
   const token = (await cookies()).get("auth_token")?.value;
 
@@ -30,6 +36,25 @@ export async function POST(request: NextRequest) {
   const responseBody = await res.text();
   const responseContentType =
     res.headers.get("content-type") ?? "application/json";
+
+  let parsedBody: ApiErrorBody | undefined;
+
+  try {
+    parsedBody = JSON.parse(responseBody) as ApiErrorBody;
+  } catch {}
+
+  if (isRestaurantInactiveResponse(res.status, parsedBody)) {
+    await clearAuthSession();
+
+    const response = new NextResponse(responseBody, {
+      status: 403,
+      headers: { "Content-Type": responseContentType },
+    });
+
+    response.cookies.delete("auth_token");
+
+    return response;
+  }
 
   if (res.status === 401) {
     const response = new NextResponse(responseBody, {
