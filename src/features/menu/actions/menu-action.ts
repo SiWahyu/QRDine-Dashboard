@@ -26,6 +26,7 @@ export async function createMenuAction(data: CreateMenuFormOutput) {
         success: false,
         message: error.message,
         errors: error.errors,
+        code: error.code,
       };
     }
 

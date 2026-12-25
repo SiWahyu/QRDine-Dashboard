@@ -21,6 +21,8 @@ import {
   HandCoins,
   Building2,
   ChartNoAxesColumn,
+  CreditCard,
+  Package,
   Settings,
   Users,
 } from "lucide-react";
@@ -35,6 +37,8 @@ type SidebarNavItem = {
   url: string;
   icon: React.ReactNode;
   items?: { title: string; url: string }[];
+  exact?: boolean;
+  activePaths?: string[];
 };
 
 const adminNavItems: SidebarNavItem[] = [
@@ -42,6 +46,7 @@ const adminNavItems: SidebarNavItem[] = [
     title: "Dashboard",
     url: "/dashboard",
     icon: <LayoutDashboard />,
+    exact: true,
   },
   {
     title: "Order",
@@ -114,6 +119,11 @@ const adminNavItems: SidebarNavItem[] = [
     ],
   },
   {
+    title: "Langganan",
+    url: "/dashboard/subscription",
+    icon: <CreditCard />,
+  },
+  {
     title: "Pengaturan Restoran",
     url: "/dashboard/settings",
     icon: <Settings />,
@@ -146,6 +156,13 @@ const superAdminNavItems: SidebarNavItem[] = [
     title: "Restaurants",
     url: "/superadmin",
     icon: <Building2 />,
+    exact: true,
+    activePaths: ["/superadmin/restaurants"],
+  },
+  {
+    title: "Paket",
+    url: "/superadmin/plans",
+    icon: <Package />,
   },
 ];
 
@@ -184,10 +201,10 @@ export function AppSidebar({
 
   const activeNavItems = navItems.map((item) => ({
     ...item,
-    isActive:
-      item.title === "Dashboard"
-        ? pathname === item.url
-        : pathname.startsWith(item.url),
+    isActive: item.exact
+      ? pathname === item.url ||
+        (item.activePaths ?? []).some((path) => pathname.startsWith(path))
+      : pathname.startsWith(item.url),
   }));
 
   return (

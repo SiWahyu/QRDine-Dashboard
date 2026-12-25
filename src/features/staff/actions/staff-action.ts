@@ -34,6 +34,7 @@ export async function createStaffAction(data: CreateStaffFormValues) {
         success: false,
         message: error.message,
         errors: error.errors,
+        code: error.code,
       };
     }
 

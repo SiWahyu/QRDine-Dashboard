@@ -14,11 +14,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SubscriptionStatusBadge } from "@/features/subscription/components/SubscriptionStatusBadge";
 import type {
   SuperAdminPaginationMeta,
   SuperAdminRestaurantType,
 } from "@/types/superadmin";
-import { dateFormatter } from "@/utils/dateFormatter";
+import { dateFormatter, dateOnlyFormatter } from "@/utils/dateFormatter";
 import { RestaurantStatusBadge } from "./RestaurantStatusBadge";
 import { RestaurantStatusToggle } from "./RestaurantStatusToggle";
 
@@ -121,6 +122,9 @@ export function RestaurantList({
                   <TableHead className="px-4">Nama</TableHead>
                   <TableHead className="px-4">Slug</TableHead>
                   <TableHead className="px-4">Status</TableHead>
+                  <TableHead className="px-4">Paket</TableHead>
+                  <TableHead className="px-4">Langganan</TableHead>
+                  <TableHead className="px-4">Berakhir</TableHead>
                   <TableHead className="px-4 text-right">Meja</TableHead>
                   <TableHead className="px-4 text-right">Menu</TableHead>
                   <TableHead className="px-4 text-right">User</TableHead>
@@ -154,6 +158,25 @@ export function RestaurantList({
                     </TableCell>
                     <TableCell className="px-4">
                       <RestaurantStatusBadge isActive={restaurant.is_active} />
+                    </TableCell>
+                    <TableCell className="px-4">
+                      {restaurant.subscription?.plan?.name ?? "—"}
+                    </TableCell>
+                    <TableCell className="px-4">
+                      {restaurant.subscription ? (
+                        <SubscriptionStatusBadge
+                          status={restaurant.subscription.status}
+                        />
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4 whitespace-nowrap text-muted-foreground">
+                      {restaurant.subscription?.period_end
+                        ? dateOnlyFormatter(restaurant.subscription.period_end)
+                        : restaurant.subscription?.plan
+                          ? "Tanpa batas"
+                          : "—"}
                     </TableCell>
                     <TableCell className="px-4 text-right">
                       {restaurant.tables_count}

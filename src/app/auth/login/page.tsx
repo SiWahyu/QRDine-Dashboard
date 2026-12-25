@@ -1,4 +1,5 @@
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { SUBSCRIPTION_EXPIRED_MESSAGE } from "@/lib/api-error";
 
 export default async function LoginPage({
   searchParams,
@@ -15,6 +16,8 @@ export default async function LoginPage({
     initialError = "Role akun ini tidak dapat mengakses dashboard.";
   } else if (reason === "session_expired") {
     initialError = "Sesi telah berakhir. Silakan login kembali.";
+  } else if (reason === "subscription_expired") {
+    initialError = SUBSCRIPTION_EXPIRED_MESSAGE;
   } else if (reason === "forbidden") {
     initialError = message || "Akses ditolak";
   }

@@ -1,6 +1,9 @@
 import { FormCreateStaff } from "@/features/staff/components/FormCreateStaff";
+import { getAdminSubscription } from "@/features/subscription/services/subscription.service";
 
-export default function Page() {
+export default async function Page() {
+  const subscription = await getAdminSubscription();
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -14,7 +17,7 @@ export default function Page() {
         </div>
       </div>
 
-      <FormCreateStaff />
+      <FormCreateStaff subscription={subscription} />
     </div>
   );
 }

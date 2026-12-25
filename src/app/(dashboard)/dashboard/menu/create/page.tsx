@@ -1,8 +1,12 @@
 import { getCategories } from "@/features/category/services/category.service";
 import { FormCreateMenu } from "@/features/menu/components/FormCreateMenu";
+import { getAdminSubscription } from "@/features/subscription/services/subscription.service";
 
 export default async function Page() {
-  const categories = await getCategories();
+  const [categories, subscription] = await Promise.all([
+    getCategories(),
+    getAdminSubscription(),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -12,7 +16,7 @@ export default async function Page() {
         </div>
       </div>
 
-      <FormCreateMenu categories={categories} />
+      <FormCreateMenu categories={categories} subscription={subscription} />
     </div>
   );
 }

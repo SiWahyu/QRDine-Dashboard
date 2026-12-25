@@ -10,6 +10,12 @@ export function dateOnlyFormatter(date: string, locale = "id-ID") {
   }).format(parsed);
 }
 
+export function addDaysToDate(date: string, days: number) {
+  const parsed = new Date(date);
+  parsed.setUTCDate(parsed.getUTCDate() + days);
+  return parsed.toISOString();
+}
+
 export function dateFormatter(date: string, locale = "id-ID") {
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     day: "numeric",

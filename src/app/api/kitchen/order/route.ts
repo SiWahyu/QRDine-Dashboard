@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import {
   ApiErrorBody,
   isRestaurantInactiveResponse,
+  isSubscriptionExpiredResponse,
 } from "@/lib/api-error";
 import { clearAuthSession } from "@/lib/auth-session";
 
@@ -22,7 +23,10 @@ export async function GET() {
 
   const body = await res.json().catch(() => ({}));
 
-  if (isRestaurantInactiveResponse(res.status, body as ApiErrorBody)) {
+  if (
+    isRestaurantInactiveResponse(res.status, body as ApiErrorBody) ||
+    isSubscriptionExpiredResponse(res.status, body as ApiErrorBody)
+  ) {
     await clearAuthSession();
 
     const response = NextResponse.json(body, {

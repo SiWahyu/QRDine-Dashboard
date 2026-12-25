@@ -20,7 +20,15 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Loader2, RotateCcw, Tag, Upload, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Loader2,
+  RotateCcw,
+  Tag,
+  Upload,
+  X,
+} from "lucide-react";
 
 import {
   FileUpload,
@@ -36,8 +44,10 @@ import {
 import { toast } from "sonner";
 
 import { Textarea } from "@/components/ui/textarea";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import { PLAN_LIMIT_REACHED_CODE } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
+import type { SubscriptionSummary } from "@/types/subscription";
 import { SelectCategory } from "./SelectCategory";
 import {
   CreateMenuFormInput,
@@ -48,8 +58,18 @@ import { useRouter } from "next/navigation";
 import { createMenuAction } from "../actions/menu-action";
 import { CategoryType } from "@/types/category";
 
-export function FormCreateMenu({ categories }: { categories: CategoryType[] }) {
+export function FormCreateMenu({
+  categories,
+  subscription,
+}: {
+  categories: CategoryType[];
+  subscription?: SubscriptionSummary | null;
+}) {
   const router = useRouter();
+  const [limitError, setLimitError] = useState<string | null>(null);
+  const limit = subscription?.limits.max_menus ?? null;
+  const usage = subscription?.usage.menus ?? 0;
+  const isLimitReached = limit !== null && usage >= limit;
 
   const onFileReject = useCallback((file: File, message: string) => {
     toast(message, {
@@ -70,12 +90,18 @@ export function FormCreateMenu({ categories }: { categories: CategoryType[] }) {
   });
 
   const onsubmit = async (data: CreateMenuFormOutput) => {
+    setLimitError(null);
     const result = await createMenuAction(data);
 
     if (!result.success) {
       toast.error(result.message, {
         position: "top-right",
       });
+
+      if ("code" in result && result.code === PLAN_LIMIT_REACHED_CODE) {
+        setLimitError(result.message);
+      }
+
       return;
     }
 
@@ -95,6 +121,25 @@ export function FormCreateMenu({ categories }: { categories: CategoryType[] }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {(isLimitReached || limitError) && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            {limitError ? (
+              <p>{limitError}</p>
+            ) : (
+              <div>
+                <p className="font-medium">Batas paket tercapai</p>
+                <p>
+                  Pemakaian menu sudah mencapai batas paket ({usage} dari{" "}
+                  {limit}). Hubungi pengelola platform untuk menambah batas.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         <form
           id="create-menu-form"
           className="flex flex-col gap-6"
@@ -351,7 +396,7 @@ export function FormCreateMenu({ categories }: { categories: CategoryType[] }) {
         <Button
           type="submit"
           form="create-menu-form"
-          disabled={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting || isLimitReached}
           className="px-6"
         >
           {form.formState.isSubmitting ? (

@@ -1,3 +1,5 @@
+import type { SubscriptionSummary } from "./subscription";
+
 export interface SuperAdminRestaurantOwner {
   id: number;
   name: string;
@@ -21,6 +23,7 @@ export interface SuperAdminRestaurantType {
   menus_count: number;
   users_count: number;
   orders_count: number;
+  subscription?: SubscriptionSummary | null;
   created_at: string | null;
   last_order_at?: string | null;
 }

@@ -5,7 +5,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { RESTAURANT_INACTIVE_MESSAGE } from "@/lib/api-error";
+import {
+  RESTAURANT_INACTIVE_MESSAGE,
+  SUBSCRIPTION_EXPIRED_MESSAGE,
+} from "@/lib/api-error";
 import { getEcho } from "@/lib/echo";
 import { useCurrentUser } from "@/providers/UserProvider";
 
@@ -38,7 +41,9 @@ export function OrderEventListener() {
     channel.error((error?: { error?: string; message?: string }) => {
       if (
         error?.error === RESTAURANT_INACTIVE_MESSAGE ||
-        error?.message === RESTAURANT_INACTIVE_MESSAGE
+        error?.message === RESTAURANT_INACTIVE_MESSAGE ||
+        error?.error === SUBSCRIPTION_EXPIRED_MESSAGE ||
+        error?.message === SUBSCRIPTION_EXPIRED_MESSAGE
       ) {
         return;
       }

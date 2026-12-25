@@ -1,6 +1,9 @@
+import { getAdminSubscription } from "@/features/subscription/services/subscription.service";
 import { FormCreateTable } from "@/features/table/components/FormCreateTable";
 
-export default function Page() {
+export default async function Page() {
+  const subscription = await getAdminSubscription();
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -12,7 +15,7 @@ export default function Page() {
         </div>
       </div>
 
-      <FormCreateTable />
+      <FormCreateTable subscription={subscription} />
     </div>
   );
 }

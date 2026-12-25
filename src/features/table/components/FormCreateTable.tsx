@@ -18,14 +18,25 @@ import {
 import { Button } from "@/components/ui/button";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Hash, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, Check, Hash, Loader2, RotateCcw } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { PLAN_LIMIT_REACHED_CODE } from "@/lib/api-error";
+import type { SubscriptionSummary } from "@/types/subscription";
 import { TableFormValues, tableSchema } from "../schemas/tableSchema";
 import { useRouter } from "next/navigation";
 import { createTableAction } from "../actions/table-action";
 
-export function FormCreateTable() {
+export function FormCreateTable({
+  subscription,
+}: {
+  subscription?: SubscriptionSummary | null;
+}) {
   const router = useRouter();
+  const [limitError, setLimitError] = useState<string | null>(null);
+  const limit = subscription?.limits.max_tables ?? null;
+  const usage = subscription?.usage.tables ?? 0;
+  const isLimitReached = limit !== null && usage >= limit;
 
   const form = useForm<TableFormValues>({
     resolver: zodResolver(tableSchema),
@@ -35,12 +46,18 @@ export function FormCreateTable() {
   });
 
   const onsubmit = async (data: TableFormValues) => {
+    setLimitError(null);
     const result = await createTableAction(data);
 
     if (!result.success) {
       toast.error(result.message, {
         position: "top-right",
       });
+
+      if ("code" in result && result.code === PLAN_LIMIT_REACHED_CODE) {
+        setLimitError(result.message);
+      }
+
       return;
     }
 
@@ -60,6 +77,25 @@ export function FormCreateTable() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {(isLimitReached || limitError) && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            {limitError ? (
+              <p>{limitError}</p>
+            ) : (
+              <div>
+                <p className="font-medium">Batas paket tercapai</p>
+                <p>
+                  Pemakaian meja sudah mencapai batas paket ({usage} dari{" "}
+                  {limit}). Hubungi pengelola platform untuk menambah batas.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         <form
           id="create-table-form"
           className="flex flex-col gap-6"
@@ -115,7 +151,7 @@ export function FormCreateTable() {
         <Button
           type="submit"
           form="create-table-form"
-          disabled={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting || isLimitReached}
           className="px-6"
         >
           {form.formState.isSubmitting ? (

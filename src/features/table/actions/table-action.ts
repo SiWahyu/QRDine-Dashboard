@@ -23,6 +23,7 @@ export async function createTableAction(data: TableFormValues) {
         success: false,
         message: error.message,
         errors: error.errors,
+        code: error.code,
       };
     }
 

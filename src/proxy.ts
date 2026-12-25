@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isRestaurantInactiveResponse } from "@/lib/api-error";
+import {
+  isRestaurantInactiveResponse,
+  isSubscriptionExpiredResponse,
+} from "@/lib/api-error";
 import {
   getRoleHomePath,
   hasRestaurant,
@@ -46,6 +49,22 @@ export async function proxy(request: NextRequest) {
 
         const response = NextResponse.redirect(
           new URL("/restaurant-inactive", request.url),
+        );
+        response.cookies.delete("auth_token");
+        return response;
+      }
+
+      if (isSubscriptionExpiredResponse(res.status, body)) {
+        await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/logout`, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }).catch(() => {});
+
+        const response = NextResponse.redirect(
+          new URL("/auth/login?reason=subscription_expired", request.url),
         );
         response.cookies.delete("auth_token");
         return response;

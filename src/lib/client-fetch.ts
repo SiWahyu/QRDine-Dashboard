@@ -1,7 +1,9 @@
 import { redirectToRestaurantInactive } from "./restaurant-inactive";
+import { redirectToSubscriptionExpired } from "./subscription-expired";
 import {
   ApiError,
   isRestaurantInactiveResponse,
+  isSubscriptionExpiredResponse,
   resolveApiErrorMessage,
 } from "./api-error";
 
@@ -25,6 +27,17 @@ export async function clientFetch<T>(
 
     if (isRestaurantInactiveResponse(res.status, body)) {
       void redirectToRestaurantInactive();
+
+      throw new ApiError(
+        res.status,
+        resolveApiErrorMessage(res.status, body),
+        body.errors,
+        body.code,
+      );
+    }
+
+    if (isSubscriptionExpiredResponse(res.status, body)) {
+      void redirectToSubscriptionExpired();
 
       throw new ApiError(
         res.status,

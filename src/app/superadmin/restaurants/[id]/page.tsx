@@ -14,7 +14,10 @@ import { ApiError } from "@/lib/api-error";
 import { FormEditRestaurant } from "@/features/superadmin/components/FormEditRestaurant";
 import { RestaurantStatusBadge } from "@/features/superadmin/components/RestaurantStatusBadge";
 import { RestaurantStatusToggle } from "@/features/superadmin/components/RestaurantStatusToggle";
+import { RestaurantSubscriptionSection } from "@/features/superadmin/components/RestaurantSubscriptionSection";
+import { getPlans } from "@/features/superadmin/services/plan.service";
 import { getRestaurantById } from "@/features/superadmin/services/restaurant.service";
+import { getRestaurantSubscription } from "@/features/superadmin/services/subscription.service";
 import type { SuperAdminRestaurantType } from "@/types/superadmin";
 import { dateFormatter } from "@/utils/dateFormatter";
 
@@ -60,6 +63,11 @@ export default async function Page({
 
     throw error;
   }
+
+  const [plans, subscription] = await Promise.all([
+    getPlans(),
+    getRestaurantSubscription(id),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -112,6 +120,12 @@ export default async function Page({
           icon={<ShoppingBag className="size-4" />}
         />
       </div>
+
+      <RestaurantSubscriptionSection
+        restaurantId={restaurant.id}
+        plans={plans}
+        subscription={subscription}
+      />
 
       <Card>
         <CardHeader>

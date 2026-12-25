@@ -4,6 +4,7 @@ import { clearAuthSession } from "./auth-session";
 import {
   ApiError,
   isRestaurantInactiveResponse,
+  isSubscriptionExpiredResponse,
   resolveApiErrorMessage,
 } from "./api-error";
 
@@ -42,6 +43,11 @@ export async function apiFetch<T>(
     if (isRestaurantInactiveResponse(res.status, body)) {
       await clearAuthSession();
       redirect("/restaurant-inactive");
+    }
+
+    if (isSubscriptionExpiredResponse(res.status, body)) {
+      await clearAuthSession();
+      redirect("/auth/login?reason=subscription_expired");
     }
 
     throw new ApiError(

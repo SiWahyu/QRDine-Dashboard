@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AlertTriangle,
   Check,
   Loader2,
   Lock,
@@ -11,7 +12,10 @@ import {
   RotateCcw,
   User,
 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { PLAN_LIMIT_REACHED_CODE } from "@/lib/api-error";
+import type { SubscriptionSummary } from "@/types/subscription";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,8 +41,16 @@ import {
 import { createStaffAction } from "../actions/staff-action";
 import { StaffRoleRadioGroup } from "./StaffRoleRadioGroup";
 
-export function FormCreateStaff() {
+export function FormCreateStaff({
+  subscription,
+}: {
+  subscription?: SubscriptionSummary | null;
+}) {
   const router = useRouter();
+  const [limitError, setLimitError] = useState<string | null>(null);
+  const limit = subscription?.limits.max_users ?? null;
+  const usage = subscription?.usage.users ?? 0;
+  const isLimitReached = limit !== null && usage >= limit;
 
   const form = useForm<CreateStaffFormValues>({
     resolver: zodResolver(createStaffSchema),
@@ -52,6 +64,7 @@ export function FormCreateStaff() {
   });
 
   const onSubmit = async (data: CreateStaffFormValues) => {
+    setLimitError(null);
     const result = await createStaffAction(data);
 
     form.setValue("password", "");
@@ -59,6 +72,10 @@ export function FormCreateStaff() {
 
     if (!result.success) {
       toast.error(result.message, { position: "top-right" });
+
+      if ("code" in result && result.code === PLAN_LIMIT_REACHED_CODE) {
+        setLimitError(result.message);
+      }
 
       if (result.errors) {
         for (const [field, messages] of Object.entries(result.errors)) {
@@ -89,6 +106,26 @@ export function FormCreateStaff() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {(isLimitReached || limitError) && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            {limitError ? (
+              <p>{limitError}</p>
+            ) : (
+              <div>
+                <p className="font-medium">Batas paket tercapai</p>
+                <p>
+                  Pemakaian akun pengguna sudah mencapai batas paket ({usage}{" "}
+                  dari {limit}). Hubungi pengelola platform untuk menambah
+                  batas.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
         <form
           id="create-staff-form"
           className="flex flex-col gap-6"
@@ -255,7 +292,7 @@ export function FormCreateStaff() {
         <Button
           type="submit"
           form="create-staff-form"
-          disabled={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting || isLimitReached}
           className="px-6"
         >
           {form.formState.isSubmitting ? (

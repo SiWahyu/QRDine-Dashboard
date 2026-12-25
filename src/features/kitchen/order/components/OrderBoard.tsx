@@ -2,8 +2,10 @@
 
 import {
   isRestaurantInactive,
+  isSubscriptionExpired,
   RESTAURANT_INACTIVE_DESCRIPTION,
   RESTAURANT_INACTIVE_MESSAGE,
+  SUBSCRIPTION_EXPIRED_MESSAGE,
 } from "@/lib/api-error";
 import { useOrders } from "../hooks/useOrders";
 
@@ -22,7 +24,9 @@ export default function OrderBoard() {
   if (isError) {
     const message = isRestaurantInactive(error)
       ? `${RESTAURANT_INACTIVE_MESSAGE}. ${RESTAURANT_INACTIVE_DESCRIPTION}`
-      : "Failed to load orders.";
+      : isSubscriptionExpired(error)
+        ? SUBSCRIPTION_EXPIRED_MESSAGE
+        : "Failed to load orders.";
 
     return <OrderBoardError message={message} onRetry={() => refetch()} />;
   }

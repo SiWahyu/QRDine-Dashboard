@@ -5,9 +5,12 @@ import Pusher, { type ChannelAuthorizationHandler } from "pusher-js";
 
 import {
   isRestaurantInactiveResponse,
+  isSubscriptionExpiredResponse,
   RESTAURANT_INACTIVE_MESSAGE,
+  SUBSCRIPTION_EXPIRED_MESSAGE,
 } from "@/lib/api-error";
 import { redirectToRestaurantInactive } from "@/lib/restaurant-inactive";
+import { redirectToSubscriptionExpired } from "@/lib/subscription-expired";
 
 declare global {
   interface Window {
@@ -38,6 +41,12 @@ const authorizeChannel: ChannelAuthorizationHandler = (params, callback) => {
         if (isRestaurantInactiveResponse(res.status, data)) {
           callback(new Error(RESTAURANT_INACTIVE_MESSAGE), null);
           void redirectToRestaurantInactive();
+          return;
+        }
+
+        if (isSubscriptionExpiredResponse(res.status, data)) {
+          callback(new Error(SUBSCRIPTION_EXPIRED_MESSAGE), null);
+          void redirectToSubscriptionExpired();
           return;
         }
 
