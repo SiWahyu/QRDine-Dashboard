@@ -20,6 +20,7 @@ import {
   Armchair,
   HandCoins,
   Building2,
+  ChartNoAxesColumn,
   Settings,
   Users,
 } from "lucide-react";
@@ -46,6 +47,11 @@ const adminNavItems: SidebarNavItem[] = [
     title: "Order",
     url: "/dashboard/order",
     icon: <ShoppingBag />,
+  },
+  {
+    title: "Laporan",
+    url: "/dashboard/reports",
+    icon: <ChartNoAxesColumn />,
   },
   {
     title: "Category",
@@ -119,6 +125,11 @@ const kitchenNavItems: SidebarNavItem[] = [
     title: "Order",
     url: "/kitchen/order",
     icon: <ShoppingBag />,
+  },
+  {
+    title: "Menu",
+    url: "/kitchen/menu",
+    icon: <HandPlatter />,
   },
 ];
 

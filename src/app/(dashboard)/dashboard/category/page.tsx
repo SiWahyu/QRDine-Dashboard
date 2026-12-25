@@ -9,7 +9,8 @@ export default async function Page() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Category</h1>
           <p className="text-sm text-muted-foreground">
-            Manage customer Categories.
+            Kelola kategori menu. Kategori nonaktif tidak tampil di menu
+            pelanggan.
           </p>
         </div>
       </div>

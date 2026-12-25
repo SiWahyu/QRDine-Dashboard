@@ -46,6 +46,21 @@ export const getMenuById = async (id: string) => {
   return res.data;
 };
 
+export const updateMenuAvailability = async (
+  id: number,
+  isAvailable: boolean,
+) => {
+  const res = await apiFetch<SingleMenuResponse>(
+    `/admin/menus/${id}/availability`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ is_available: isAvailable }),
+    },
+  );
+
+  return res;
+};
+
 export const updateMenu = async (id: number, data: UpdateMenuFormOutput) => {
   const formData = new FormData();
 

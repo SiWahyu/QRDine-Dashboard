@@ -5,7 +5,11 @@ import {
   CreateMenuFormOutput,
   UpdateMenuFormOutput,
 } from "../schemas/menuSchema";
-import { createMenu, updateMenu } from "../services/menu.service";
+import {
+  createMenu,
+  updateMenu,
+  updateMenuAvailability,
+} from "../services/menu.service";
 
 export async function createMenuAction(data: CreateMenuFormOutput) {
   try {
@@ -31,6 +35,34 @@ export async function createMenuAction(data: CreateMenuFormOutput) {
     };
   }
 }
+export async function updateMenuAvailabilityAction(
+  id: number,
+  isAvailable: boolean,
+) {
+  try {
+    const res = await updateMenuAvailability(id, isAvailable);
+
+    return {
+      success: true as const,
+      message: res.message ?? "Ketersediaan menu berhasil diperbarui",
+      data: res.data,
+    };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        success: false as const,
+        message: error.message,
+        errors: error.errors,
+      };
+    }
+
+    return {
+      success: false as const,
+      message: "Gagal memperbarui ketersediaan menu",
+    };
+  }
+}
+
 export async function updateMenuAction(id: number, data: UpdateMenuFormOutput) {
   try {
     const menu = await updateMenu(id, data);

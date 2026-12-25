@@ -9,7 +9,7 @@ export default async function Page() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Menu</h1>
           <p className="text-sm text-muted-foreground">
-            Manage customer Menu, price, and status.
+            Kelola menu pelanggan, harga, dan status ketersediaan.
           </p>
         </div>
       </div>
